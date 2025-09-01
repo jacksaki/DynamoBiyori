@@ -1,0 +1,251 @@
+﻿<UserControl
+    x:Class="DynamoBiyori.Views.DynamoBox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:v="clr-namespace:DynamoBiyori.Views"
+    xmlns:vm="clr-namespace:DynamoBiyori.ViewModels"
+    xmlns:wpf="http://materialdesigninxaml.net/winfx/xaml/themes"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ToolBar>
+            <ComboBox
+                Width="200"
+                Margin="4"
+                wpf:HintAssist.Hint="接続先"
+                DisplayMemberPath="Name"
+                ItemsSource="{Binding DbTypes}"
+                SelectedItem="{Binding SelectedDbType.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                Style="{StaticResource MaterialDesignOutlinedComboBox}" />
+            <Button
+                Command="{Binding ConnectCommand}"
+                Content="{wpf:PackIcon Kind=Connection}"
+                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}" />
+        </ToolBar>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <GroupBox wpf:ColorZoneAssist.Mode="PrimaryLight" Style="{StaticResource MaterialDesignCardGroupBox}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="5" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <GroupBox
+                        Margin="4"
+                        wpf:ColorZoneAssist.Mode="PrimaryLight"
+                        Header="テーブル一覧"
+                        Style="{StaticResource MaterialDesignCardGroupBox}">
+                        <ListView
+                            ItemsSource="{Binding AllTables}"
+                            SelectedItem="{Binding SelectedTable.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            SelectionMode="Single">
+                            <ListView.View>
+                                <GridView>
+                                    <GridView.Columns>
+                                        <GridViewColumn DisplayMemberBinding="{Binding TableName}" Header="テーブル名" />
+                                        <GridViewColumn DisplayMemberBinding="{Binding TableArn}" Header="Arn" />
+                                    </GridView.Columns>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </GroupBox>
+                    <GridSplitter
+                        Grid.Row="1"
+                        Height="5"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch" />
+                    <GroupBox
+                        Grid.Row="2"
+                        Margin="4"
+                        wpf:ColorZoneAssist.Mode="PrimaryLight"
+                        Header="{Binding SelectedTable.Value.TableName}"
+                        Style="{StaticResource MaterialDesignCardGroupBox}">
+                        <TabControl Style="{StaticResource MaterialDesignNavigationRailTabControl}">
+                            <TabItem Header="概要">
+                                <StackPanel Orientation="Vertical">
+                                    <TextBox
+                                        wpf:HintAssist.Hint="テーブル名"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.TableName}" />
+                                    <TextBox
+                                        wpf:HintAssist.Hint="作成日時"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.CreationDateTime, StringFormat=yyy/MM/dd HH:mm:ss}" />
+                                    <TextBox
+                                        HorizontalContentAlignment="Right"
+                                        wpf:HintAssist.Hint="件数"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.ItemCount}" />
+                                    <TextBox
+                                        HorizontalContentAlignment="Right"
+                                        wpf:HintAssist.Hint="サイズ(byte)"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.TableSizeBytes}" />
+                                    <TextBox
+                                        HorizontalContentAlignment="Right"
+                                        wpf:HintAssist.Hint="キャパシティユニット(読取)"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.ProvisionedThroughput.ReadCapacityUnits}" />
+                                    <TextBox
+                                        HorizontalContentAlignment="Right"
+                                        wpf:HintAssist.Hint="キャパシティユニット(書込)"
+                                        IsReadOnly="True"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Text="{Binding SelectedTable.Value.ProvisionedThroughput.WriteCapacityUnits}" />
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="インデックス">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <GroupBox
+                                        wpf:ColorZoneAssist.Mode="PrimaryLight"
+                                        Header="プライマリキー"
+                                        Style="{StaticResource MaterialDesignCardGroupBox}">
+                                        <StackPanel Orientation="Vertical">
+                                            <TextBox
+                                                wpf:HintAssist.Hint="パーティションキー"
+                                                IsReadOnly="True"
+                                                Text="{Binding SelectedTable.Value.PrimaryKey.PartitionKey, Mode=OneWay}" />
+                                            <TextBox
+                                                wpf:HintAssist.Hint="ソートキー"
+                                                IsReadOnly="True"
+                                                Text="{Binding SelectedTable.Value.PrimaryKey.SortKey, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </GroupBox>
+                                    <GroupBox
+                                        Grid.Row="1"
+                                        wpf:ColorZoneAssist.Mode="PrimaryLight"
+                                        Header="グローバルセカンダリインデックス(GSI)"
+                                        Style="{StaticResource MaterialDesignCardGroupBox}">
+                                        <ListBox ItemsSource="{Binding SelectedTable.Value.GlobalSecondaryIndexes}">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Vertical">
+                                                        <TextBox
+                                                            wpf:HintAssist.Hint="名前"
+                                                            IsReadOnly="True"
+                                                            Text="{Binding Name}" />
+                                                        <TextBox
+                                                            wpf:HintAssist.Hint="Arn"
+                                                            IsReadOnly="True"
+                                                            Text="{Binding Arn}" />
+                                                        <TextBox
+                                                            wpf:HintAssist.Hint="ステータス"
+                                                            IsReadOnly="True"
+                                                            Text="{Binding Status}" />
+                                                        <TextBox
+                                                            wpf:HintAssist.Hint="パーティションキー"
+                                                            IsReadOnly="True"
+                                                            Text="{Binding PartitionKey, Mode=OneWay}" />
+                                                        <TextBox
+                                                            wpf:HintAssist.Hint="ソートキー"
+                                                            IsReadOnly="True"
+                                                            Text="{Binding SortKey, Mode=OneWay}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </GroupBox>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+                    </GroupBox>
+                </Grid>
+            </GroupBox>
+            <GridSplitter
+                Grid.Column="1"
+                Width="5"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch" />
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ToolBar>
+                    <Button
+                        Margin="4"
+                        Command="{Binding ExecuteCommand}"
+                        Content="{wpf:PackIcon Kind=LightningBolt,
+                                               Size=28}"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniSecondaryLightButton}" />
+                </ToolBar>
+                <GroupBox
+                    Grid.Row="1"
+                    Margin="4"
+                    wpf:ColorZoneAssist.Mode="SecondaryLight"
+                    Header="PartiQL"
+                    Style="{StaticResource MaterialDesignCardGroupBox}">
+                    <avalon:TextEditor
+                        Grid.Row="1"
+                        Margin="4"
+                        Document="{Binding PartiQLDocument}"
+                        ShowLineNumbers="True"
+                        SyntaxHighlighting="TSQL" />
+                </GroupBox>
+                <GridSplitter
+                    Grid.Row="2"
+                    Height="5"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch" />
+                <GroupBox
+                    Grid.Row="3"
+                    Margin="4"
+                    wpf:ColorZoneAssist.Mode="SecondaryLight"
+                    Header="検索結果"
+                    Style="{StaticResource MaterialDesignCardGroupBox}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ToolBar>
+                            <Button
+                                Margin="3"
+                                Command="{Binding DeleteCheckedCommand}"
+                                Content="{wpf:PackIcon Kind=Trash}"
+                                Style="{StaticResource MaterialDesignFloatingActionMiniSecondaryDarkButton}" />
+                            <Button
+                                Margin="3"
+                                Command="{Binding ExportCheckedCommand}"
+                                Content="{wpf:PackIcon Kind=Export}"
+                                Style="{StaticResource MaterialDesignFloatingActionMiniSecondaryDarkButton}" />
+                        </ToolBar>
+                        <DataGrid
+                            Grid.Row="1"
+                            AutoGenerateColumns="True"
+                            IsReadOnly="True"
+                            ItemsSource="{Binding ResultView}" />
+                    </Grid>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>
